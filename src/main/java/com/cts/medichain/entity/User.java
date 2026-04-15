@@ -2,12 +2,10 @@ package com.cts.medichain.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
-
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import java.time.LocalDateTime;
 
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
@@ -16,33 +14,32 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true)
     private String username;
+
+    @Column(nullable = false)
     private String email;
+
+    @Column(nullable = false)
     private String phone;
+
+    @Column(nullable = false)
     private String password;
-    private String role;   
-    
 
+    // ✅ Assigned only by ADMIN
+    private String role;
 
+    // ✅ Activated only by ADMIN
+    private Boolean active;
 
- // ✅ Automatic timestamp when record is created
-     @CreationTimestamp
-     @Column(updatable = false)
-     private LocalDateTime createdAt;
+    @CreationTimestamp
+    private LocalDateTime createdAt;
 
-     // ✅ Automatic timestamp whenever record is updated
-     @UpdateTimestamp
-     private LocalDateTime updatedAt;
-
-
-   
-
-     private Boolean active;
-     
-     
-
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
 }

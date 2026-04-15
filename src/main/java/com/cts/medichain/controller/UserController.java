@@ -1,75 +1,61 @@
 package com.cts.medichain.controller;
 
+import com.cts.medichain.dto.ForgotPasswordRequest;
 import com.cts.medichain.dto.LoginRequest;
 import com.cts.medichain.dto.LoginResponse;
+import com.cts.medichain.dto.UserRegisterRequest;
 import com.cts.medichain.entity.User;
 import com.cts.medichain.security.JwtUtil;
 import com.cts.medichain.service.UserService;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/prelogin")
 public class UserController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    private final JwtUtil jwtUtil;
 
-    // Registration API
-    @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody User user) {
-
-    		try {
-    			userService.register(user);
-    			return ResponseEntity.ok("User registered successfully");
-    		} 
-    		catch (RuntimeException e) {
-    			return ResponseEntity.badRequest().body(e.getMessage());
-    		}
+    public UserController(UserService userService, JwtUtil jwtUtil) {
+        this.userService = userService;
+        this.jwtUtil = jwtUtil;
     }
 
-    
-
-    @Autowired
-    private JwtUtil jwtUtil;
+    @PostMapping("/register")
+    public ResponseEntity<String> register(
+            @Valid @RequestBody UserRegisterRequest req) {
+        userService.register(req);
+        return ResponseEntity.ok("Registered successfully. Await admin approval.");
+    }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest req) {
 
-        Optional<User> userOpt =
-                userService.login(request.getUsername(), request.getPassword());
-
-        if (userOpt.isEmpty()) {
-            return ResponseEntity.status(401).body("Invalid credentials");
-        }
-
-        User user = userOpt.get();
+        User user = userService.loginValidate(
+                req.getUsername(), req.getPassword());
 
         String token = jwtUtil.generateToken(
-                user.getUsername(),
-                user.getRole()
-        );
+                user.getUsername(), user.getRole());
 
         return ResponseEntity.ok(
                 new LoginResponse(token, user.getUsername(), user.getRole())
         );
     }
 
-    // Forgot Username API
     @GetMapping("/forgot-username")
     public ResponseEntity<String> forgotUsername(@RequestParam String email) {
-        Optional<String> username = userService.forgotUsername(email);
-        return username.map(ResponseEntity::ok).orElse(ResponseEntity.status(404).body("Email not found"));
+        return ResponseEntity.ok(userService.forgotUsername(email));
     }
 
-    // Forgot Password API
     @PostMapping("/forgot-password")
-    public ResponseEntity<String> forgotPassword(@RequestParam String email, @RequestParam String newPassword) {
-        boolean updated = userService.resetPassword(email, newPassword);
-        return updated ? ResponseEntity.ok("Password reset successful") : ResponseEntity.status(404).body("Email not found");
+    public ResponseEntity<String> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest req) {
+        userService.resetPassword(req.getEmail(), req.getNewPassword());
+        return ResponseEntity.ok("Password reset successful");
     }
 }

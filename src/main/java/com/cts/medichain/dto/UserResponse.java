@@ -1,7 +1,6 @@
 package com.cts.medichain.dto;
 
 import com.cts.medichain.entity.User;
-
 import lombok.Data;
 
 @Data

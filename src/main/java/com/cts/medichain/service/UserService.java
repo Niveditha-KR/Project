@@ -1,78 +1,97 @@
 package com.cts.medichain.service;
 
-import com.cts.medichain.repository.UserRepository;
+import com.cts.medichain.dto.UserRegisterRequest;
 import com.cts.medichain.entity.User;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import com.cts.medichain.exception.InvalidRequestException;
+import com.cts.medichain.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
+//import java.util.Optional;
 
 @Service
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-
-    public User register(User user) {
-
-    		//Check duplicate username
-    	    if (userRepository.existsByUsername(user.getUsername())) {
-    	        throw new RuntimeException("Username already exists");
-    	    }
-
-    	    //Check duplicate email
-    	    if (userRepository.existsByEmail(user.getEmail())) {
-    	        throw new RuntimeException("Email already exists");
-    	    }
-
-    	    //Check duplicate phone
-    	    if (userRepository.existsByPhone(user.getPhone())) {
-    	        throw new RuntimeException("Phone already exists");
-    	    }
-
-    	    //Encode password
-    	    user.setPassword(passwordEncoder.encode(user.getPassword()));
-
-    	    user.setActive(true);
-    	    return userRepository.save(user);
-
-    }
-    
-    
-
-    public Optional<User> login(String username, String password) {
-        Optional<User> userOpt = userRepository.findByUsername(username);
-        if (userOpt.isPresent() && passwordEncoder.matches(password, userOpt.get().getPassword())) {
-            return userOpt;
-        }
-        return Optional.empty();
+    public UserService(UserRepository userRepository,
+                       AuditLogService auditLogService) {
+        this.userRepository = userRepository;
+        this.auditLogService = auditLogService;
     }
 
-    public Optional<String> forgotUsername(String email) {
-        return userRepository.findByEmail(email).map(User::getUsername);
+    /* ✅ REGISTER (NO ROLE INPUT) */
+    public void register(UserRegisterRequest dto) {
+
+        if (userRepository.existsByUsername(dto.getUsername()))
+            throw new InvalidRequestException("Username already exists");
+
+        if (userRepository.existsByEmail(dto.getEmail()))
+            throw new InvalidRequestException("Email already exists");
+
+        if (userRepository.existsByPhone(dto.getPhone()))
+            throw new InvalidRequestException("Phone already exists");
+
+        User user = User.builder()
+                .username(dto.getUsername())
+                .email(dto.getEmail())
+                .phone(dto.getPhone())
+                .password(encoder.encode(dto.getPassword()))
+                .role("UNASSIGNED")
+                .active(false)
+                .build();
+
+        userRepository.save(user);
+
+        auditLogService.logAction(
+                "REGISTER_USER",
+                "USER",
+                user.getId(),
+                "User self‑registered"
+        );
     }
 
-    public boolean resetPassword(String email, String newPassword) {
-        Optional<User> userOpt = userRepository.findByEmail(email);
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
-            user.setPassword(passwordEncoder.encode(newPassword));
-            userRepository.save(user);
-            return true;
-        }
-        return false;
+    public User loginValidate(String username, String rawPassword) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new InvalidRequestException("Invalid credentials"));
+
+        if (!encoder.matches(rawPassword, user.getPassword()))
+            throw new InvalidRequestException("Invalid credentials");
+
+        if (!Boolean.TRUE.equals(user.getActive()))
+            throw new InvalidRequestException("User not activated");
+
+        return user;
     }
-    
-    
 
- // ✅ ADD THIS METHOD
-     public List<User> getAllUsers() {
-         return userRepository.findAll();
-     }
+    /* ✅ FORGOT USERNAME */
+    public String forgotUsername(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new InvalidRequestException("Email not found"));
 
+        auditLogService.logAction(
+                "FORGOT_USERNAME", "USER", user.getId(),
+                "Forgot username accessed"
+        );
+
+        return user.getUsername();
+    }
+
+    /* ✅ FORGOT PASSWORD */
+    public void resetPassword(String email, String newPassword) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new InvalidRequestException("Email not found"));
+
+        user.setPassword(encoder.encode(newPassword));
+        userRepository.save(user);
+
+        auditLogService.logAction(
+                "RESET_PASSWORD", "USER", user.getId(),
+                "Password reset"
+        );
+    }
 }
