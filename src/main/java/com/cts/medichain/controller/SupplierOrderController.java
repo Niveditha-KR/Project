@@ -17,14 +17,14 @@ public class SupplierOrderController {
         this.orderService = orderService;
     }
  
-    @PreAuthorize("hasAnyRole('Admin','PROCUREMENT')")
+    @PreAuthorize("hasAnyRole('ADMIN','PROCUREMENT')")
     @GetMapping
     public List<SupplierOrderDTO> listOrders() {
         // ✅ Updated to return List<SupplierOrderDTO>
         return orderService.getAllOrders();
     }
  
-    @PreAuthorize("hasAnyRole('Admin', 'PROCUREMENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROCUREMENT')")
     @PostMapping
     public SupplierOrderDTO createOrder(@RequestBody SupplierOrderDTO orderDTO) {
         // ✅ Updated to accept and return SupplierOrderDTO

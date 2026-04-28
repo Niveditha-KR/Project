@@ -18,7 +18,7 @@ public class DepartmentRequestController {
     }
 
     // ✅ Only DOCTOR and NURSE can create requests
-    @PreAuthorize("hasAnyRole('Admin','Doctor','Nurse')")
+    @PreAuthorize("hasAnyRole('ADMIN','DOCTOR','NURSE')")
     @PostMapping
     public String createRequest(
             @RequestBody DepartmentRequestCreateDTO dto) {
@@ -28,7 +28,7 @@ public class DepartmentRequestController {
     }
 
     // ✅ Only DEPARTMENT_HEAD can approve
-    @PreAuthorize("hasAnyRole('Admin','head')")
+    @PreAuthorize("hasAnyRole('ADMIN','DEPARTMENT_HEAD')")
     @PutMapping("/{requestId}/approve")
     public String approveRequest(
             @PathVariable Integer requestId,
@@ -39,7 +39,7 @@ public class DepartmentRequestController {
     }
 
     // ✅ Only DEPARTMENT_HEAD can reject
-    @PreAuthorize("hasAnyRole('Admin','DEPARTMENT_HEAD')")
+    @PreAuthorize("hasAnyRole('ADMIN','DEPARTMENT_HEAD')")
     @PutMapping("/{requestId}/reject")
     public String rejectRequest(
             @PathVariable Integer requestId,
@@ -50,7 +50,7 @@ public class DepartmentRequestController {
     }
 
     // ✅ View allowed for DOCTOR, NURSE, ADMIN, DEPARTMENT_HEAD
-    @PreAuthorize("hasAnyRole('Doctor','Nurse','Admin','head')")
+    @PreAuthorize("hasAnyRole('DOCTOR','NURSE','ADMIN','DEPARTMENT_HEAD')")
     @GetMapping("/{requestId}")
     public DepartmentRequest viewRequest(@PathVariable Integer requestId) {
         return service.view(requestId);

@@ -17,14 +17,14 @@ public class ProductController {
         this.productService = productService;
     }
  
-    @PreAuthorize("hasAnyRole('Admin','WAREHOUSE','DOCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','STORE','DOCTOR')")
     @GetMapping
     public List<ProductDTO> listProducts() {
         // This is already correct since getAllProducts() now returns List<ProductDTO>
         return productService.getAllProducts();
     }
  
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ProductDTO createProduct(@RequestBody ProductDTO productDTO) {
         // ✅ CHANGED: Accepting ProductDTO and returning ProductDTO

@@ -21,7 +21,7 @@ public class StockMovementController {
     @Autowired
     private StockMovementService stockMovementService;
 
-    @PreAuthorize("hasRole('operator')")
+    @PreAuthorize("hasRole('PROCUREMENT')")
     @PostMapping("/move")
     public ResponseEntity<String> createStockMovement(
             @RequestBody StockMovement movement) {
@@ -30,7 +30,7 @@ public class StockMovementController {
         return ResponseEntity.ok("Stock moved successfully");
     }
 
-    @PreAuthorize("hasRole('operator', 'auditor')")
+    @PreAuthorize("hasRole('PROCUREMENT', 'AUDITOR')")
     @GetMapping("/movements")
     public ResponseEntity<List<StockMovement>> listStockMovements() {
         return ResponseEntity.ok(stockMovementService.listMovements());

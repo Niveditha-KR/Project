@@ -22,7 +22,7 @@ public class InventoryController {
     @Autowired
     private InventoryService inventoryService;
     
-    @PreAuthorize("hasAnyRole('Admin', 'head')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_HEAD')")
     @PostMapping("/create")
     public ResponseEntity<InventoryItem> createInventory(
             @RequestBody InventoryItem inventoryItem) {
@@ -32,7 +32,7 @@ public class InventoryController {
         );
     }
 
-    @PreAuthorize("hasRole('Admin', 'head', 'operator')")
+    @PreAuthorize("hasRole('ADMIN', 'DEPARTMENT_HEAD', 'PROCUREMENT')")
     @GetMapping("/list")
     public ResponseEntity<List<InventoryItem>> listInventory(
             @RequestParam Long warehouseId) {

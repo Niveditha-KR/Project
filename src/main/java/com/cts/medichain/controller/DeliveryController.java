@@ -20,7 +20,7 @@ public class DeliveryController {
     }
 
     // ✅ ADMIN, STORE
-    @PreAuthorize("hasAnyRole('Admin','Store')")
+    @PreAuthorize("hasAnyRole('ADMIN','STORE')")
     @PostMapping
     public String createDelivery(
             @RequestBody Map<String, Object> body,
@@ -36,7 +36,7 @@ public class DeliveryController {
     }
 
     // ✅ ADMIN, STORE, DEPARTMENT_HEAD
-    @PreAuthorize("hasAnyRole('Admin','STORE','DEPARTMENT_HEAD')")
+    @PreAuthorize("hasAnyRole('ADMIN','STORE','DEPARTMENT_HEAD')")
     @GetMapping
     public List<DeliveryRecord> listDeliveries(
             @RequestParam(required = false) Integer requestId) {
@@ -45,7 +45,7 @@ public class DeliveryController {
     }
 
     // ✅ DOCTOR, NURSE, DEPARTMENT_HEAD
-    @PreAuthorize("hasAnyRole('Admin','DOCTOR','NURSE','DEPARTMENT_HEAD')")
+    @PreAuthorize("hasAnyRole('ADMIN','DOCTOR','NURSE','DEPARTMENT_HEAD')")
     @PostMapping("/proof-of-receipt")
     public String uploadProof(@RequestBody Map<String, Object> body) {
 
@@ -60,7 +60,7 @@ public class DeliveryController {
     }
 
     // ✅ ADMIN, DEPARTMENT_HEAD
-    @PreAuthorize("hasAnyRole('Admin','DEPARTMENT_HEAD')")
+    @PreAuthorize("hasAnyRole('ADMIN','DEPARTMENT_HEAD')")
     @PutMapping("/{deliveryId}/close")
     public String closeRequest(@PathVariable Integer deliveryId) {
 

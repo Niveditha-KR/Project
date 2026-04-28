@@ -16,7 +16,7 @@ public class AuditController {
     private final AuditLogService auditLogService;
 
     // ✅ RBAC applied
-    @PreAuthorize("hasAnyRole('Admin','Auditor')")
+    @PreAuthorize("hasAnyRole('ADMIN','AUDITOR')")
     @GetMapping("/logs")
     public List<AuditLog> getAuditLogs() {
         return auditLogService.getAllLogs();

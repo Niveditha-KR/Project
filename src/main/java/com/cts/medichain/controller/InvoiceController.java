@@ -17,21 +17,21 @@ public class InvoiceController {
         this.invoiceService = invoiceService;
     }
  
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public InvoiceDTO createInvoice(@RequestBody InvoiceDTO invoiceDTO) {
         // ✅ Now accepts and returns InvoiceDTO
         return invoiceService.createInvoice(invoiceDTO);
     }
  
-    @PreAuthorize("hasAnyRole('Admin','FINANCE')")
+    @PreAuthorize("hasAnyRole('ADMIN','FINANCE')")
     @GetMapping
     public List<InvoiceDTO> getAllInvoices() {
         // ✅ Service now returns List<InvoiceDTO>
         return invoiceService.getAllInvoices();
     }
  
-    @PreAuthorize("hasAnyRole('Admin','FINANCE')")
+    @PreAuthorize("hasAnyRole('ADMIN','FINANCE')")
     @GetMapping("/{id}")
     public InvoiceDTO getInvoice(@PathVariable Long id) {
         // ✅ Service now returns a single InvoiceDTO

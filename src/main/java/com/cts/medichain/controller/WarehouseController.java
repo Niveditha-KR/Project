@@ -21,7 +21,7 @@ public class WarehouseController {
     @Autowired
     private WarehouseService warehouseService;
 
-    @PreAuthorize("hasRole('Admin')") //RBAC applied
+    @PreAuthorize("hasRole('ADMIN')") //RBAC applied
     @PostMapping("/create")
     public ResponseEntity<Warehouse> createWarehouse(@RequestBody Warehouse warehouse) {
         return ResponseEntity.ok(warehouseService.createWarehouse(warehouse));

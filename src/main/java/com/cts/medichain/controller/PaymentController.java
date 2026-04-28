@@ -17,14 +17,14 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
  
-    @PreAuthorize("hasAnyRole('Admin', 'FINANCE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'FINANCE')")
     @PostMapping
     public PaymentDTO recordPayment(@RequestBody PaymentDTO paymentDTO) {
         // ✅ Updated: Now accepts and returns PaymentDTO
         return paymentService.processPayment(paymentDTO);
     }
  
-    @PreAuthorize("hasAnyRole('Admin','FINANCE')")
+    @PreAuthorize("hasAnyRole('ADMIN','FINANCE')")
     @GetMapping
     public List<PaymentDTO> getAllPayments() {
         // ✅ Updated: Service now returns List<PaymentDTO>

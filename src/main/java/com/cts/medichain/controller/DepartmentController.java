@@ -17,7 +17,7 @@ public class DepartmentController {
     }
 
     // ✅ Only ADMIN can create departments
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public String createDepartment(@RequestBody Department department) {
         service.createDepartment(department.getName());
@@ -25,14 +25,14 @@ public class DepartmentController {
     }
 
     // ✅ ADMIN and DEPARTMENT_HEAD can view all departments
-    @PreAuthorize("hasAnyRole('Admin','head')")
+    @PreAuthorize("hasAnyRole('ADMIN','DEPARTMENT_HEAD')")
     @GetMapping
     public List<Department> getAllDepartments() {
         return service.getAllDepartments();
     }
 
     // ✅ ADMIN and DEPARTMENT_HEAD can view a department
-    @PreAuthorize("hasAnyRole('Admin','head')")
+    @PreAuthorize("hasAnyRole('ADMIN','DEPARTMENT_HEAD')")
     @GetMapping("/{id}")
     public Department getDepartment(@PathVariable Integer id) {
         return service.getDepartmentById(id);

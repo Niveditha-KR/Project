@@ -18,7 +18,7 @@ import com.cts.medichain.service.AdminUserService;
 
 @RestController
 @RequestMapping("/api/admin/users")
-@PreAuthorize("hasRole('Admin')")
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminUserController {
 
     private final AdminUserService adminService;
